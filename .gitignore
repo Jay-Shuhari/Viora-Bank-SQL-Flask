@@ -1,4 +1,4 @@
-# Python
+# ========== PYTHON ==========
 __pycache__/
 *.py[cod]
 *$py.class
@@ -19,21 +19,65 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+MANIFEST
+pip-log.txt
+pip-delete-this-directory.txt
 
-# Virtual Environment
+# ========== VIRTUAL ENVIRONMENT ==========
 .venv/
 venv/
 ENV/
 env/
 .env
+.env.local
+.env.*.local
+.venv.local
+.venv*.local
 
-# Configuration with sensitive data
+# ========== SECURITY & CREDENTIALS ==========
+# Configuration files with sensitive data
 config.py
 config.local.py
+config.prod.py
+*.key
+*.pem
+*.p12
+*.pfx
+.ssh/
+*.private
+secrets.json
+.credentials
+credentials.json
+
+# Environment variable files
+.env
+.env.development
+.env.production
+.env.staging
+.env.test
 .env.local
 .env.*.local
 
-# IDE
+# OAuth tokens and API keys
+token.txt
+tokens.json
+access_token
+refresh_token
+api_keys.json
+.aws/
+.google/
+
+# ========== DATABASE FILES ==========
+*.db
+*.sqlite
+*.sqlite3
+*.mdb
+*.ora
+*.accdb
+*.dbf
+*.db3
+
+# ========== IDE & EDITOR ==========
 .vscode/
 .idea/
 *.swp
@@ -41,13 +85,81 @@ config.local.py
 *~
 .DS_Store
 Thumbs.db
+.project
+.pydevproject
+.settings/
+*.sublime-project
+*.sublime-workspace
+.jedi/
 
-# Database files
-*.db
-*.sqlite
-*.sqlite3
-*.mdb
-*.ora
+# ========== OS-SPECIFIC ==========
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+*.lnk
+
+# ========== BUILD & DEPENDENCY DIRECTORIES ==========
+.eggs/
+*.egg-info/
+dist/
+build/
+node_modules/
+.cache/
+*.pyc
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+
+# ========== TESTING & LOGS ==========
+.pytest_cache/
+.mypy_cache/
+.coverage/
+htmlcov/
+.tox/
+*.log
+logs/
+*.swp
+
+# ========== TEMPORARY & LOCAL FILES ==========
+*.tmp
+*.temp
+*.bak
+*.backup
+*.old
+*~
+.tmp/
+temp/
+tmp/
+
+# ========== PROJECT-SPECIFIC ==========
+# Hash files (if generated with sensitive data)
+hashes.json
+hash_values.json
+
+# Local development database
+app.db
+test.db
+dev.db
+
+# Session files
+session/
+.session/
+sessions/
+
+# Upload directories (if any)
+uploads/
+downloads/
+temp_uploads/
+
+# Generated API docs (sometimes contain sensitive info)
+docs/generated/
 
 # Logs
 *.log
