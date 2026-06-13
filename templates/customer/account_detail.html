@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}{{ account.account_number }} — Viora{% endblock %}
+{% block page_title %}Account Detail{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{{ url_for('customer.dashboard') }}" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-white/50 border border-white/10 hover:text-white transition-all">
+    <span class="material-symbols-outlined" style="font-size:14px;">arrow_back</span> Back
+  </a>
+  <button onclick="document.getElementById('depositModal').classList.add('open')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-green-600 hover:bg-green-500 transition-all">
+    <span class="material-symbols-outlined" style="font-size:14px;">arrow_downward</span> Deposit
+  </button>
+  <button onclick="document.getElementById('withdrawModal').classList.add('open')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-white/60 border border-white/10 hover:text-white transition-all">
+    <span class="material-symbols-outlined" style="font-size:14px;">arrow_upward</span> Withdraw
+  </button>
+{% endblock %}
+
+{% block content %}
+
+<!-- Account header -->
+<div class="gradient-hero rounded-3xl p-8 mb-5 relative overflow-hidden" style="background:linear-gradient(135deg,#7c3aed 0%,#3f008e 60%,#0d0d0d 100%);">
+  <div class="absolute top-0 right-0 w-64 h-64 bg-purple-400/10 blur-[80px] rounded-full pointer-events-none"></div>
+  <div class="relative z-10 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+    <div>
+      <p class="text-white/50 text-[11px] uppercase tracking-wider mb-1">Account Number</p>
+      <p class="text-white font-mono text-sm font-medium">{{ account.account_number }}</p>
+    </div>
+    <div>
+      <p class="text-white/50 text-[11px] uppercase tracking-wider mb-1">Type</p>
+      <p class="text-white text-sm font-medium">{{ account.account_type_label() }}</p>
+    </div>
+    <div>
+      <p class="text-white/50 text-[11px] uppercase tracking-wider mb-1">Balance</p>
+      <p class="text-white font-bold text-xl" style="font-family:'Plus Jakarta Sans',sans-serif;">₦{{ "{:,.2f}".format(account.balance) }}</p>
+    </div>
+    <div>
+      <p class="text-white/50 text-[11px] uppercase tracking-wider mb-1">Status</p>
+      <span class="text-[11px] px-2 py-1 rounded-full font-medium {% if account.status == 'ACTIVE' %}bg-green-500/20 text-green-300{% elif account.status == 'FROZEN' %}bg-blue-500/20 text-blue-300{% else %}bg-white/10 text-white/40{% endif %}">
+        {{ account.status }}
+      </span>
+    </div>
+    <div>
+      <p class="text-white/50 text-[11px] uppercase tracking-wider mb-1">Monthly Interest</p>
+      <p class="text-amber-300 text-sm font-semibold">₦{{ "{:,.2f}".format(account.calculate_interest()) }}</p>
+    </div>
+    <div>
+      <p class="text-white/50 text-[11px] uppercase tracking-wider mb-1">Opened</p>
+      <p class="text-white/70 text-sm">{{ account.created_at.strftime('%d %b %Y') if account.created_at else '—' }}</p>
+    </div>
+  </div>
+</div>
+
+<!-- Transactions -->
+<div class="rounded-3xl overflow-hidden" style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.07);">
+  <div class="flex justify-between items-center px-6 py-5 border-b border-white/[0.06]">
+    <h3 class="font-semibold text-white text-sm" style="font-family:'Plus Jakarta Sans',sans-serif;">Transaction History</h3>
+    <span class="text-xs text-white/30">{{ transactions|length }} records</span>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b border-white/[0.05]">
+          <th class="text-left px-6 py-3 text-[10px] uppercase tracking-wider text-white/30 font-medium">ID</th>
+          <th class="text-left px-6 py-3 text-[10px] uppercase tracking-wider text-white/30 font-medium">Type</th>
+          <th class="text-left px-6 py-3 text-[10px] uppercase tracking-wider text-white/30 font-medium">Description</th>
+          <th class="text-right px-6 py-3 text-[10px] uppercase tracking-wider text-white/30 font-medium">Amount</th>
+          <th class="text-right px-6 py-3 text-[10px] uppercase tracking-wider text-white/30 font-medium">Balance After</th>
+          <th class="text-right px-6 py-3 text-[10px] uppercase tracking-wider text-white/30 font-medium">Date</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-white/[0.04]">
+        {% for txn in transactions %}
+        <tr class="hover:bg-white/[0.02] transition-all">
+          <td class="px-6 py-4 text-white/30 text-xs font-mono">{{ txn.transaction_id }}</td>
+          <td class="px-6 py-4">
+            <span class="text-[10px] px-2 py-1 rounded-full font-medium
+              {% if txn.transaction_type == 'DEP' %}bg-green-500/10 text-green-400
+              {% elif txn.transaction_type == 'WDR' %}bg-red-500/10 text-red-400
+              {% elif txn.transaction_type == 'INT' %}bg-amber-500/10 text-amber-400
+              {% else %}bg-purple-500/10 text-purple-300{% endif %}">
+              {{ txn.type_label }}
+            </span>
+          </td>
+          <td class="px-6 py-4 text-white/60 text-xs max-w-[200px] truncate">{{ txn.description or '—' }}</td>
+          <td class="px-6 py-4 text-right font-semibold {% if txn.transaction_type in ['DEP','INT','LNP'] %}text-green-400{% else %}text-white{% endif %}">
+            {% if txn.transaction_type in ['DEP','INT','LNP'] %}+{% else %}−{% endif %}₦{{ "{:,.2f}".format(txn.amount) }}
+          </td>
+          <td class="px-6 py-4 text-right text-white/50 text-xs">₦{{ "{:,.2f}".format(txn.balance_after) }}</td>
+          <td class="px-6 py-4 text-right text-white/30 text-xs">{{ txn.transaction_date.strftime('%d %b %Y, %H:%M') if txn.transaction_date else '—' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="px-6 py-12 text-center text-white/30 text-sm">No transactions yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Deposit Modal -->
+<div class="modal-overlay" id="depositModal">
+  <div class="modal-box">
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="text-base font-semibold" style="font-family:'Plus Jakarta Sans',sans-serif;">Deposit Funds</h3>
+      <button onclick="document.getElementById('depositModal').classList.remove('open')" class="text-white/40 hover:text-white"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <form method="POST" action="{{ url_for('customer.deposit') }}" class="space-y-4">
+      <input type="hidden" name="account_id" value="{{ account.account_id }}"/>
+      <div>
+        <label class="block text-xs text-white/40 mb-2 uppercase tracking-wider">Amount (₦)</label>
+        <input type="number" name="amount" class="w-full bg-white/5 border border-white/10 text-white rounded-xl px-3 py-2.5 text-sm outline-none focus:border-green-500/60" min="1" step="0.01" placeholder="0.00" required autofocus/>
+      </div>
+      <div>
+        <label class="block text-xs text-white/40 mb-2 uppercase tracking-wider">Description (optional)</label>
+        <input type="text" name="description" class="w-full bg-white/5 border border-white/10 text-white rounded-xl px-3 py-2.5 text-sm outline-none" placeholder="e.g. Salary credit"/>
+      </div>
+      <div class="flex gap-3 pt-2">
+        <button type="submit" class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-green-600 hover:bg-green-500 transition-all">Deposit</button>
+        <button type="button" onclick="document.getElementById('depositModal').classList.remove('open')" class="flex-1 py-2.5 rounded-xl text-sm text-white/60 border border-white/10">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Withdraw Modal -->
+<div class="modal-overlay" id="withdrawModal">
+  <div class="modal-box">
+    <div class="flex items-center justify-between mb-2">
+      <h3 class="text-base font-semibold" style="font-family:'Plus Jakarta Sans',sans-serif;">Withdraw Funds</h3>
+      <button onclick="document.getElementById('withdrawModal').classList.remove('open')" class="text-white/40 hover:text-white"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <p class="text-xs text-white/40 mb-5">Available: <span class="text-white font-semibold">₦{{ "{:,.2f}".format(account.balance) }}</span></p>
+    <form method="POST" action="{{ url_for('customer.withdraw') }}" class="space-y-4">
+      <input type="hidden" name="account_id" value="{{ account.account_id }}"/>
+      <div>
+        <label class="block text-xs text-white/40 mb-2 uppercase tracking-wider">Amount (₦)</label>
+        <input type="number" name="amount" class="w-full bg-white/5 border border-white/10 text-white rounded-xl px-3 py-2.5 text-sm outline-none focus:border-red-500/60" min="1" step="0.01" placeholder="0.00" required/>
+      </div>
+      <div>
+        <label class="block text-xs text-white/40 mb-2 uppercase tracking-wider">Description (optional)</label>
+        <input type="text" name="description" class="w-full bg-white/5 border border-white/10 text-white rounded-xl px-3 py-2.5 text-sm outline-none" placeholder="e.g. Cash withdrawal"/>
+      </div>
+      <div class="flex gap-3 pt-2">
+        <button type="submit" class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-500 transition-all">Withdraw</button>
+        <button type="button" onclick="document.getElementById('withdrawModal').classList.remove('open')" class="flex-1 py-2.5 rounded-xl text-sm text-white/60 border border-white/10">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

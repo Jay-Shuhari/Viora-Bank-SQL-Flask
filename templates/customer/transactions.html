@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Transaction History — Viora{% endblock %}
+{% block page_title %}Transaction Ledger{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{{ url_for('customer.account_detail', account_id=account.account_id) }}" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs text-white/50 border border-white/10 hover:text-white transition-all">
+    <span class="material-symbols-outlined" style="font-size:14px;">arrow_back</span> Back to Account
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-6 max-w-5xl">
+  <!-- Account Summary Panel -->
+  <div class="rounded-3xl p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 relative overflow-hidden" style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.07);">
+    <div>
+      <p class="text-white/40 text-[10px] uppercase tracking-wider mb-1">{{ account.account_type_label() }}</p>
+      <h3 class="font-mono text-white text-lg font-semibold tracking-wider">{{ account.account_number }}</h3>
+    </div>
+    <div class="md:text-right">
+      <p class="text-white/40 text-xs mb-1">Available Balance</p>
+      <p class="text-3xl font-bold text-white font-display">₦{{ "{:,.2f}".format(account.balance) }}</p>
+    </div>
+  </div>
+
+  <!-- Transaction History Table -->
+  <div class="rounded-3xl overflow-hidden" style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.07);">
+    <div class="flex justify-between items-center px-6 py-5 border-b border-white/[0.06]">
+      <h3 class="font-semibold text-white text-sm" style="font-family:'Plus Jakarta Sans',sans-serif;">Transactions (Last 100 records)</h3>
+      <span class="text-xs text-white/30">{{ transactions|length }} records</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-white/[0.05]">
+            <th class="text-left px-6 py-4 text-[10px] uppercase tracking-wider text-white/30 font-medium">ID</th>
+            <th class="text-left px-6 py-4 text-[10px] uppercase tracking-wider text-white/30 font-medium">Type</th>
+            <th class="text-left px-6 py-4 text-[10px] uppercase tracking-wider text-white/30 font-medium">Description</th>
+            <th class="text-right px-6 py-4 text-[10px] uppercase tracking-wider text-white/30 font-medium">Amount</th>
+            <th class="text-right px-6 py-4 text-[10px] uppercase tracking-wider text-white/30 font-medium">Balance After</th>
+            <th class="text-right px-6 py-4 text-[10px] uppercase tracking-wider text-white/30 font-medium">Date</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-white/[0.04]">
+          {% for txn in transactions %}
+          <tr class="hover:bg-white/[0.02] transition-all">
+            <td class="px-6 py-4 text-white/30 text-xs font-mono">{{ txn.transaction_id }}</td>
+            <td class="px-6 py-4">
+              <span class="text-[10px] px-2 py-1 rounded-full font-medium
+                {% if txn.transaction_type == 'DEP' %}bg-green-500/10 text-green-400
+                {% elif txn.transaction_type == 'WDR' %}bg-red-500/10 text-red-400
+                {% elif txn.transaction_type == 'INT' %}bg-amber-500/10 text-amber-400
+                {% else %}bg-purple-500/10 text-purple-300{% endif %}">
+                {{ txn.type_label }}
+              </span>
+            </td>
+            <td class="px-6 py-4 text-white/60 text-xs max-w-[240px] truncate">{{ txn.description or '—' }}</td>
+            <td class="px-6 py-4 text-right font-semibold {% if txn.transaction_type in ['DEP','INT','LNP'] %}text-green-400{% else %}text-white{% endif %}">
+              {% if txn.transaction_type in ['DEP','INT','LNP'] %}+{% else %}−{% endif %}₦{{ "{:,.2f}".format(txn.amount) }}
+            </td>
+            <td class="px-6 py-4 text-right text-white/50 text-xs">₦{{ "{:,.2f}".format(txn.balance_after) }}</td>
+            <td class="px-6 py-4 text-right text-white/30 text-xs">{{ txn.transaction_date.strftime('%d %b %Y, %H:%M') if txn.transaction_date else '—' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="px-6 py-12 text-center text-white/30 text-sm">No transactions found for this account.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

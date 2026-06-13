@@ -1,0 +1,11 @@
+[project]
+name = "viora-bank"
+version = "1.0.0"
+description = "Enterprise Banking Application"
+requires-python = ">=3.9"
+dependencies = [
+    "flask",
+    "flask-login",
+    "werkzeug",
+    "oracledb",
+]

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Customers — Viora Bank{% endblock %}
+{% block page_title %}All Customers{% endblock %}
+
+{% block content %}
+<div class="rounded-3xl overflow-hidden max-w-6xl" style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.07);">
+  <div class="flex justify-between items-center px-6 py-5 border-b border-white/[0.06]">
+    <h3 class="font-semibold text-white text-sm font-display">Registered Customers</h3>
+    <span class="text-xs text-white/30">{{ customers|length }} total</span>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b border-white/[0.05]">
+          <th class="text-left px-6 py-4 text-[10px] uppercase tracking-wider text-white/30 font-medium"># ID</th>
+          <th class="text-left px-6 py-4 text-[10px] uppercase tracking-wider text-white/30 font-medium">Name</th>
+          <th class="text-left px-6 py-4 text-[10px] uppercase tracking-wider text-white/30 font-medium">Email</th>
+          <th class="text-left px-6 py-4 text-[10px] uppercase tracking-wider text-white/30 font-medium">Phone</th>
+          <th class="text-left px-6 py-4 text-[10px] uppercase tracking-wider text-white/30 font-medium">Joined</th>
+          <th class="text-right px-6 py-4 text-[10px] uppercase tracking-wider text-white/30 font-medium">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-white/[0.04]">
+        {% for c in customers %}
+        <tr class="hover:bg-white/[0.02] transition-all">
+          <td class="px-6 py-4 text-white/30 text-xs font-mono">{{ c.customer_id }}</td>
+          <td class="px-6 py-4 text-white font-medium">{{ c.full_name }}</td>
+          <td class="px-6 py-4 text-white/70 text-xs">{{ c.email }}</td>
+          <td class="px-6 py-4 text-white/60 text-xs font-mono">{{ c.phone }}</td>
+          <td class="px-6 py-4 text-white/30 text-xs">
+            {{ c.created_at.strftime('%d %b %Y') if c.created_at else '—' }}
+          </td>
+          <td class="px-6 py-4 text-right">
+            <a href="{{ url_for('admin.customer_detail', customer_id=c.customer_id) }}"
+               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-white/70 border border-white/10 hover:border-white/20 hover:text-white transition-all bg-white/5">
+              <span class="material-symbols-outlined" style="font-size:12px;">visibility</span> View
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="px-6 py-12 text-center text-white/30 text-sm">No customers yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

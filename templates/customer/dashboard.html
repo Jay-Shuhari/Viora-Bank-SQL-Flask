@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Viora{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{{ url_for('customer.accounts') }}" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-white/60 border border-white/10 hover:border-white/20 hover:text-white transition-all">
+    <span class="material-symbols-outlined" style="font-size:14px;">account_balance</span> Accounts
+  </a>
+  <a href="{{ url_for('customer.transfer') }}" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white" style="background:linear-gradient(135deg,#7c3aed,#5b21b6);">
+    <span class="material-symbols-outlined" style="font-size:14px;">payments</span> Transfer
+  </a>
+{% endblock %}
+
+{% block content %}
+<!-- Bento grid -->
+<div class="grid grid-cols-12 gap-5">
+
+  <!-- Hero balance card -->
+  <section class="col-span-12 lg:col-span-8 gradient-hero rounded-3xl p-8 relative overflow-hidden min-h-[280px] flex flex-col justify-between" style="background:linear-gradient(135deg,#7c3aed 0%,#3f008e 55%,#0d0d0d 100%);">
+    <div class="absolute top-0 right-0 w-80 h-80 bg-purple-400/15 blur-[80px] rounded-full -translate-y-1/3 translate-x-1/4 pointer-events-none"></div>
+    <div class="relative z-10 flex justify-between items-start">
+      <div>
+        <p class="text-white/60 text-xs uppercase tracking-widest font-medium mb-2">Total Balance</p>
+        <h2 class="text-5xl font-bold text-white tracking-tight" style="font-family:'Plus Jakarta Sans',sans-serif;">
+          ₦{{ "{:,.2f}".format(total_balance) }}
+        </h2>
+      </div>
+      <div class="bg-white/10 backdrop-blur-sm px-3 py-1.5 rounded-full border border-white/20 flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-green-400" style="font-size:14px;">trending_up</span>
+        <span class="text-white text-xs font-medium">Active</span>
+      </div>
+    </div>
+    <div class="relative z-10 grid grid-cols-3 gap-6 pt-6 border-t border-white/10 mt-6">
+      {% for acc in accounts[:3] %}
+      <div>
+        <p class="text-white/50 text-[11px] uppercase tracking-wider mb-1">{{ acc.account_type_label() }}</p>
+        <p class="text-white font-semibold text-base" style="font-family:'Plus Jakarta Sans',sans-serif;">₦{{ "{:,.0f}".format(acc.balance) }}</p>
+        <p class="text-white/40 text-[10px] font-mono mt-0.5">{{ acc.account_number }}</p>
+      </div>
+      {% else %}
+      <div class="col-span-3 text-white/40 text-sm">No accounts yet. <a href="{{ url_for('customer.accounts') }}" class="text-purple-300 hover:underline">Open one →</a></div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Quick actions -->
+  <section class="col-span-12 lg:col-span-4 glass rounded-3xl p-6 flex flex-col gap-4" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);">
+    <h3 class="font-semibold text-white text-sm" style="font-family:'Plus Jakarta Sans',sans-serif;">Quick Actions</h3>
+    <a href="{{ url_for('customer.transfer') }}" class="flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all group">
+      <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:rgba(124,58,237,0.2);">
+        <span class="material-symbols-outlined text-purple-400" style="font-size:18px;">payments</span>
+      </div>
+      <div>
+        <p class="text-sm font-medium text-white group-hover:text-purple-300 transition-colors">Send Money</p>
+        <p class="text-xs text-white/40">Transfer to any account</p>
+      </div>
+      <span class="material-symbols-outlined text-white/20 ml-auto">arrow_forward_ios</span>
+    </a>
+    <button onclick="document.getElementById('newAccountModal').classList.add('open')" class="flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all group w-full text-left">
+      <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:rgba(34,197,94,0.15);">
+        <span class="material-symbols-outlined text-green-400" style="font-size:18px;">add_card</span>
+      </div>
+      <div>
+        <p class="text-sm font-medium text-white group-hover:text-green-300 transition-colors">New Account</p>
+        <p class="text-xs text-white/40">Open savings or current</p>
+      </div>
+      <span class="material-symbols-outlined text-white/20 ml-auto">arrow_forward_ios</span>
+    </button>
+    <a href="{{ url_for('loans.apply') }}" class="flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all group">
+      <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:rgba(245,158,11,0.15);">
+        <span class="material-symbols-outlined text-amber-400" style="font-size:18px;">credit_score</span>
+      </div>
+      <div>
+        <p class="text-sm font-medium text-white group-hover:text-amber-300 transition-colors">Apply for Loan</p>
+        <p class="text-xs text-white/40">Personal, business, student</p>
+      </div>
+      <span class="material-symbols-outlined text-white/20 ml-auto">arrow_forward_ios</span>
+    </a>
+  </section>
+
+  <!-- Recent transactions -->
+  <section class="col-span-12 lg:col-span-7 rounded-3xl overflow-hidden" style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.07);">
+    <div class="flex justify-between items-center px-6 py-5 border-b border-white/[0.06]">
+      <h3 class="font-semibold text-white text-sm" style="font-family:'Plus Jakarta Sans',sans-serif;">Recent Transactions</h3>
+      <span class="text-xs text-white/30">Last {{ recent_txns|length }} records</span>
+    </div>
+    <div class="divide-y divide-white/[0.04]">
+      {% for txn in recent_txns %}
+      <div class="flex items-center justify-between px-6 py-4 hover:bg-white/[0.02] transition-all group">
+        <div class="flex items-center gap-4">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0
+            {% if txn.transaction_type in ['DEP','INT','LNP'] %}bg-green-500/10{% else %}bg-purple-500/10{% endif %}">
+            <span class="material-symbols-outlined {% if txn.transaction_type in ['DEP','INT','LNP'] %}text-green-400{% else %}text-purple-400{% endif %}" style="font-size:18px;">
+              {% if txn.transaction_type == 'DEP' %}arrow_downward
+              {% elif txn.transaction_type == 'WDR' %}arrow_upward
+              {% elif txn.transaction_type == 'TRF' %}swap_horiz
+              {% elif txn.transaction_type == 'INT' %}savings
+              {% else %}receipt{% endif %}
+            </span>
+          </div>
+          <div>
+            <p class="text-sm font-medium text-white">{{ txn.description or txn.type_label }}</p>
+            <p class="text-xs text-white/40 mt-0.5">
+              {{ txn.transaction_date.strftime('%d %b %Y, %H:%M') if txn.transaction_date else '—' }}
+            </p>
+          </div>
+        </div>
+        <div class="text-right">
+          <p class="text-sm font-semibold {% if txn.transaction_type in ['DEP','INT','LNP'] %}text-green-400{% else %}text-white{% endif %}">
+            {% if txn.transaction_type in ['DEP','INT','LNP'] %}+{% else %}−{% endif %}₦{{ "{:,.2f}".format(txn.amount) }}
+          </p>
+          <span class="text-[10px] px-2 py-0.5 rounded-full mt-1 inline-block
+            {% if txn.transaction_type == 'DEP' %}bg-green-500/10 text-green-400
+            {% elif txn.transaction_type == 'WDR' %}bg-red-500/10 text-red-400
+            {% else %}bg-purple-500/10 text-purple-300{% endif %}">
+            {{ {'DEP':'Deposit','WDR':'Withdrawal','TRF':'Transfer','INT':'Interest','LNP':'Loan'}.get(txn.transaction_type, txn.transaction_type) }}
+          </span>
+        </div>
+      </div>
+      {% else %}
+      <div class="px-6 py-12 text-center text-white/30 text-sm">No transactions yet.</div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Account summary cards -->
+  <section class="col-span-12 lg:col-span-5 rounded-3xl overflow-hidden" style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.07);">
+    <div class="flex justify-between items-center px-6 py-5 border-b border-white/[0.06]">
+      <h3 class="font-semibold text-white text-sm" style="font-family:'Plus Jakarta Sans',sans-serif;">Your Accounts</h3>
+      <a href="{{ url_for('customer.accounts') }}" class="text-purple-400 text-xs hover:text-purple-300">View All</a>
+    </div>
+    <div class="p-4 space-y-3">
+      {% for acc in accounts %}
+      <a href="{{ url_for('customer.account_detail', account_id=acc.account_id) }}" class="flex items-center justify-between p-4 rounded-2xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.05] transition-all group">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:rgba(124,58,237,0.15);">
+            <span class="material-symbols-outlined text-purple-400" style="font-size:16px;">{% if acc.get_account_type_code() == 'SAV' %}savings{% else %}account_balance_wallet{% endif %}</span>
+          </div>
+          <div>
+            <p class="text-sm font-medium text-white group-hover:text-purple-300 transition-colors">{{ acc.account_type_label() }}</p>
+            <p class="text-xs text-white/30 font-mono">{{ acc.account_number }}</p>
+          </div>
+        </div>
+        <div class="text-right">
+          <p class="text-sm font-semibold text-white">₦{{ "{:,.2f}".format(acc.balance) }}</p>
+          <span class="text-[10px] {% if acc.status == 'ACTIVE' %}text-green-400{% else %}text-red-400{% endif %}">{{ acc.status }}</span>
+        </div>
+      </a>
+      {% else %}
+      <div class="py-8 text-center text-white/30 text-sm">No accounts yet.</div>
+      {% endfor %}
+    </div>
+  </section>
+
+</div>
+
+<!-- New Account Modal -->
+<div class="modal-overlay" id="newAccountModal">
+  <div class="modal-box">
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="text-base font-semibold" style="font-family:'Plus Jakarta Sans',sans-serif;">Open New Account</h3>
+      <button onclick="document.getElementById('newAccountModal').classList.remove('open')" class="text-white/40 hover:text-white">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <form method="POST" action="{{ url_for('customer.create_account') }}" class="space-y-4">
+      <div>
+        <label class="block text-xs text-white/40 mb-2 uppercase tracking-wider">Account Type</label>
+        <select name="account_type" class="w-full bg-white/5 border border-white/10 text-white rounded-xl px-3 py-2.5 text-sm outline-none focus:border-purple-500/60">
+          <option value="SAV">Savings — 3.5% p.a., min balance ₦500</option>
+          <option value="CUR">Current — 1.5% p.a., overdraft ₦50,000</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs text-white/40 mb-2 uppercase tracking-wider">Initial Deposit (₦)</label>
+        <input type="number" name="initial_deposit" class="w-full bg-white/5 border border-white/10 text-white rounded-xl px-3 py-2.5 text-sm outline-none focus:border-purple-500/60" min="0" step="100" placeholder="0.00"/>
+      </div>
+      <div class="flex gap-3 pt-2">
+        <button type="submit" class="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white" style="background:linear-gradient(135deg,#7c3aed,#5b21b6);">Open Account</button>
+        <button type="button" onclick="document.getElementById('newAccountModal').classList.remove('open')" class="flex-1 py-2.5 rounded-xl text-sm text-white/60 border border-white/10 hover:border-white/20">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

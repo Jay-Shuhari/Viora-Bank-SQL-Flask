@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Apply for Loan — Viora{% endblock %}
+{% block page_title %}Loan Application{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-5 max-w-5xl">
+
+  <div class="lg:col-span-2 rounded-3xl overflow-hidden" style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.07);">
+    <div class="px-6 py-5 border-b border-white/[0.06]">
+      <h3 class="font-semibold text-white text-sm" style="font-family:'Plus Jakarta Sans',sans-serif;">Loan Application Form</h3>
+    </div>
+    <div class="p-6">
+      <form method="POST" action="{{ url_for('loans.apply') }}" class="space-y-5">
+        <div>
+          <label class="block text-xs text-white/40 mb-2 uppercase tracking-wider">Loan Type</label>
+          <select name="loan_type" id="loanType" class="w-full bg-white/5 border border-white/10 text-white rounded-xl px-3 py-2.5 text-sm outline-none focus:border-purple-500/60" required onchange="updateCalc()">
+            <option value="PERSONAL">Personal Loan — 18% p.a., up to ₦500,000</option>
+            <option value="BUSINESS">Business Loan — 15% p.a., up to ₦5,000,000</option>
+            <option value="STUDENT">Student Loan — 10% p.a., up to ₦200,000</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-white/40 mb-2 uppercase tracking-wider">Disburse to Account</label>
+          <select name="account_id" class="w-full bg-white/5 border border-white/10 text-white rounded-xl px-3 py-2.5 text-sm outline-none" required>
+            {% for acc in accounts %}
+            <option value="{{ acc.account_id }}">{{ acc.account_type_label() }} — {{ acc.account_number }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-white/40 mb-2 uppercase tracking-wider">Loan Amount (₦)</label>
+          <input type="number" name="principal" id="principal" class="w-full bg-white/5 border border-white/10 text-white rounded-xl px-3 py-2.5 text-sm outline-none focus:border-purple-500/60" min="1000" step="500" placeholder="e.g. 100000" required oninput="updateCalc()"/>
+        </div>
+        <div>
+          <label class="block text-xs text-white/40 mb-2 uppercase tracking-wider">Repayment Duration</label>
+          <select name="duration_months" id="duration" class="w-full bg-white/5 border border-white/10 text-white rounded-xl px-3 py-2.5 text-sm outline-none" onchange="updateCalc()">
+            {% for m in [6,12,18,24,36,48,60] %}
+            <option value="{{ m }}" {% if m == 12 %}selected{% endif %}>{{ m }} months</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Live calculator -->
+        <div id="calcResult" class="hidden rounded-2xl p-4" style="background:rgba(124,58,237,0.08);border:1px solid rgba(124,58,237,0.2);">
+          <p class="text-[10px] text-purple-300/60 uppercase tracking-wider mb-3">Estimated Repayment</p>
+          <div class="grid grid-cols-3 gap-4">
+            <div>
+              <p class="text-[10px] text-white/30 mb-1">Monthly</p>
+              <p id="calcMonthly" class="text-green-400 font-bold text-base" style="font-family:'Plus Jakarta Sans',sans-serif;">—</p>
+            </div>
+            <div>
+              <p class="text-[10px] text-white/30 mb-1">Total</p>
+              <p id="calcTotal" class="text-white font-bold text-base" style="font-family:'Plus Jakarta Sans',sans-serif;">—</p>
+            </div>
+            <div>
+              <p class="text-[10px] text-white/30 mb-1">Interest</p>
+              <p id="calcInterest" class="text-red-400 font-bold text-base" style="font-family:'Plus Jakarta Sans',sans-serif;">—</p>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl text-sm font-semibold text-white" style="background:linear-gradient(135deg,#7c3aed,#5b21b6);">Submit Application</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sidebar info -->
+  <div class="space-y-4">
+    <div class="rounded-3xl p-5" style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.07);">
+      <h4 class="text-sm font-semibold text-white mb-4" style="font-family:'Plus Jakarta Sans',sans-serif;">Loan Limits</h4>
+      {% for ltype, max_amt in max_amounts.items() %}
+      <div class="flex justify-between py-2.5 border-b border-white/[0.05] last:border-0">
+        <span class="text-xs text-white/50">{{ ltype }}</span>
+        <span class="text-xs font-semibold text-white">₦{{ "{:,.0f}".format(max_amt) }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="rounded-3xl p-5" style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.07);">
+      <h4 class="text-sm font-semibold text-white mb-4" style="font-family:'Plus Jakarta Sans',sans-serif;">Eligibility</h4>
+      {% for item in ['No existing active loan','Active account required','Amount within loan limit','Approved by bank staff'] %}
+      <div class="flex items-start gap-2 py-1.5">
+        <span class="material-symbols-outlined text-purple-400 flex-shrink-0" style="font-size:14px;">check_circle</span>
+        <span class="text-xs text-white/50">{{ item }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% block scripts %}
+<script>
+  const RATES = { PERSONAL:0.18, BUSINESS:0.15, STUDENT:0.10 };
+  function fmt(n) { return '₦' + n.toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function updateCalc() {
+    const p = parseFloat(document.getElementById('principal').value);
+    const m = parseInt(document.getElementById('duration').value);
+    const t = document.getElementById('loanType').value;
+    const r = (RATES[t] || 0.18) / 12;
+    if (!p || p <= 0) { document.getElementById('calcResult').classList.add('hidden'); return; }
+    const monthly = p * (r * Math.pow(1+r,m)) / (Math.pow(1+r,m) - 1);
+    document.getElementById('calcMonthly').textContent  = fmt(monthly);
+    document.getElementById('calcTotal').textContent    = fmt(monthly * m);
+    document.getElementById('calcInterest').textContent = fmt(monthly * m - p);
+    document.getElementById('calcResult').classList.remove('hidden');
+  }
+  document.getElementById('loanType').addEventListener('change', updateCalc);
+</script>
+{% endblock %}
+{% endblock %}

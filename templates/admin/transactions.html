@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}All Transactions — Viora Bank{% endblock %}
+{% block page_title %}All Transactions{% endblock %}
+
+{% block content %}
+<div class="rounded-3xl overflow-hidden max-w-6xl" style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.07);">
+  <div class="flex justify-between items-center px-6 py-5 border-b border-white/[0.06]">
+    <h3 class="font-semibold text-white text-sm font-display">Transaction Ledger</h3>
+    <span class="text-xs text-white/30">{{ transactions|length }} records</span>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b border-white/[0.05]">
+          <th class="text-left px-6 py-4 text-[10px] uppercase tracking-wider text-white/30 font-medium">Txn ID</th>
+          <th class="text-left px-6 py-4 text-[10px] uppercase tracking-wider text-white/30 font-medium">Account ID</th>
+          <th class="text-left px-6 py-4 text-[10px] uppercase tracking-wider text-white/30 font-medium">Type</th>
+          <th class="text-right px-6 py-4 text-[10px] uppercase tracking-wider text-white/30 font-medium">Amount</th>
+          <th class="text-right px-6 py-4 text-[10px] uppercase tracking-wider text-white/30 font-medium">Balance After</th>
+          <th class="text-left px-6 py-4 text-[10px] uppercase tracking-wider text-white/30 font-medium">Description</th>
+          <th class="text-right px-6 py-4 text-[10px] uppercase tracking-wider text-white/30 font-medium">Date</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-white/[0.04]">
+        {% for txn in transactions %}
+        <tr class="hover:bg-white/[0.02] transition-all">
+          <td class="px-6 py-4 text-white/30 text-xs font-mono">{{ txn.transaction_id }}</td>
+          <td class="px-6 py-4 text-white/50 text-xs font-mono">{{ txn.account_id }}</td>
+          <td class="px-6 py-4">
+            <span class="text-[10px] px-2 py-0.5 rounded-full font-medium
+              {% if txn.transaction_type == 'DEP' %}bg-green-500/10 text-green-400 border border-green-500/20
+              {% elif txn.transaction_type == 'WDR' %}bg-red-500/10 text-red-400 border border-red-500/20
+              {% else %}bg-purple-500/10 text-purple-300 border border-purple-500/20{% endif %}">
+              {{ txn.type_label }}
+            </span>
+          </td>
+          <td class="px-6 py-4 text-right font-semibold {% if txn.transaction_type in ['DEP','INT','LNP'] %}text-green-400{% else %}text-white{% endif %}">
+            {% if txn.transaction_type in ['DEP','INT','LNP'] %}+{% else %}−{% endif %}₦{{ "{:,.2f}".format(txn.amount) }}
+          </td>
+          <td class="px-6 py-4 text-right text-white/50 text-xs font-mono">₦{{ "{:,.2f}".format(txn.balance_after) }}</td>
+          <td class="px-6 py-4 text-white/60 text-xs max-w-[200px] truncate" title="{{ txn.description or '' }}">{{ txn.description or '—' }}</td>
+          <td class="px-6 py-4 text-right text-white/30 text-xs">
+            {{ txn.transaction_date.strftime('%d %b %Y %H:%M') if txn.transaction_date else '—' }}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="px-6 py-12 text-center text-white/30 text-sm">No transactions found in ledger.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

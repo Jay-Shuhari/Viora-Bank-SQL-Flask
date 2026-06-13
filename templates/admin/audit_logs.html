@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Audit Logs — Viora Bank{% endblock %}
+{% block page_title %}System Audit Trail{% endblock %}
+
+{% block content %}
+<div class="rounded-3xl overflow-hidden max-w-7xl" style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.07);">
+  <div class="flex justify-between items-center px-6 py-5 border-b border-white/[0.06]">
+    <h3 class="font-semibold text-white text-sm font-display flex items-center gap-1.5">
+      <span class="material-symbols-outlined text-purple-400" style="font-size:18px;">manage_search</span> Audit Logs
+    </h3>
+    <span class="text-xs text-white/30">{{ logs|length }} entries</span>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b border-white/[0.05]">
+          <th class="text-left px-6 py-4 text-[10px] uppercase tracking-wider text-white/30 font-medium">Log ID</th>
+          <th class="text-left px-6 py-4 text-[10px] uppercase tracking-wider text-white/30 font-medium">Action</th>
+          <th class="text-left px-6 py-4 text-[10px] uppercase tracking-wider text-white/30 font-medium">Description</th>
+          <th class="text-left px-6 py-4 text-[10px] uppercase tracking-wider text-white/30 font-medium">Account ID</th>
+          <th class="text-left px-6 py-4 text-[10px] uppercase tracking-wider text-white/30 font-medium">Customer ID</th>
+          <th class="text-left px-6 py-4 text-[10px] uppercase tracking-wider text-white/30 font-medium">Status</th>
+          <th class="text-left px-6 py-4 text-[10px] uppercase tracking-wider text-white/30 font-medium">IP Address</th>
+          <th class="text-right px-6 py-4 text-[10px] uppercase tracking-wider text-white/30 font-medium">Date/Time</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-white/[0.04]">
+        {% for log in logs %}
+        <tr class="hover:bg-white/[0.02] transition-all">
+          <td class="px-6 py-4 text-white/30 text-xs font-mono">{{ log[0] }}</td>
+          <td class="px-6 py-4">
+            <span class="text-[9px] px-2 py-0.5 rounded-full font-bold border
+              {% if 'FRAUD' in log[1] %}bg-red-500/10 text-red-400 border-red-500/20
+              {% elif log[1] == 'LOGIN' %}bg-green-500/10 text-green-400 border-green-500/20
+              {% elif 'FAILED' in log[1] %}bg-red-500/10 text-red-400 border-red-500/20
+              {% elif 'CREATED' in log[1] %}bg-blue-500/10 text-blue-400 border-blue-500/20
+              {% else %}bg-white/5 text-white/40 border-white/10{% endif %}">
+              {{ log[1] }}
+            </span>
+          </td>
+          <td class="px-6 py-4 text-white/80 text-xs max-w-xs truncate" title="{{ log[2] or '' }}">{{ log[2] or '—' }}</td>
+          <td class="px-6 py-4 text-white/40 text-xs font-mono">{{ log[3] or '—' }}</td>
+          <td class="px-6 py-4 text-white/40 text-xs font-mono">{{ log[6] or '—' }}</td>
+          <td class="px-6 py-4">
+            <span class="text-[9px] px-2 py-0.5 rounded-full font-bold border
+              {% if log[5] == 'SUCCESS' %}bg-green-500/10 text-green-400 border-green-500/20
+              {% elif log[5] == 'FAILED' %}bg-red-500/10 text-red-400 border-red-500/20
+              {% elif log[5] == 'PENDING' %}bg-amber-500/10 text-amber-400 border-amber-500/20
+              {% else %}bg-white/5 text-white/40 border-white/10{% endif %}">
+              {{ log[5] }}
+            </span>
+          </td>
+          <td class="px-6 py-4 text-white/40 text-xs font-mono">{{ log[7] or '—' }}</td>
+          <td class="px-6 py-4 text-right text-white/30 text-xs">
+            {{ log[8].strftime('%d %b %H:%M') if log[8] else '—' }}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="px-6 py-12 text-center text-white/30 text-sm">No audit trail logs recorded.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
